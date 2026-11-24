@@ -1,3 +1,10 @@
 # Default ignored files
 /shelf/
 /workspace.xml
+
+# Personal / machine-specific
+/deploymentTargetSelector.xml
+/deviceManager.xml
+/dbnavigator.xml
+/appInsightsSettings.xml
+/discord.xml
