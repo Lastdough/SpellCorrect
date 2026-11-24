@@ -75,7 +75,7 @@ fun FlashScreen(
         }
     }
 
-    val shownWordSize by flashViewModel.shownWordSize(section).collectAsState()
+    val shownWordSize by flashViewModel.shownWordSize.collectAsState()
     when (val shuffledWords = flashViewModel.shuffledWords.collectAsState().value) {
         is UiState.Error -> {}
         UiState.Loading -> CircularLoading()
@@ -90,6 +90,7 @@ fun FlashScreen(
                 configuration = configuration
             )
         }
+
         UiState.Empty -> {
             WordOfTheDayFlash(
                 modifier = modifier,
