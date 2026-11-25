@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -66,9 +65,10 @@ fun SpeakingScreen(
     val sttState by reviewViewModel.speech().state.collectAsState()
     val listOfWords: UiState<List<WordEntry>> =
         reviewViewModel.listOf10RandomWords.collectAsState().value
-    var currentIndex by remember { mutableIntStateOf(0) }
     var showConfirmationDialogState by remember { mutableStateOf(false) }
-    var correctAnswers by remember { mutableIntStateOf(0) }
+
+    val currentIndex by reviewViewModel.currentIndex
+    val correctAnswers by reviewViewModel.correctAnswers
 
     when (listOfWords) {
         UiState.Empty -> {}
@@ -99,7 +99,7 @@ fun SpeakingScreen(
 
                     if (spokenText == currentWord) {
                         // Words match, handle as correct
-                        correctAnswers++
+                        reviewViewModel.markQuestionAsCorrect()
                         Toast.makeText(context, "Correct!", Toast.LENGTH_SHORT).show()
                     } else {
                         // Words don't match, handle as incorrect
@@ -107,7 +107,7 @@ fun SpeakingScreen(
                     }
 
                     if (currentIndex < words.size - 1) {
-                        currentIndex++
+                        reviewViewModel.nextQuestion()
                         Toast.makeText(context, "$currentIndex / ${words.size}", Toast.LENGTH_SHORT)
                             .show()
                         reviewViewModel.speech().resetState()
@@ -118,7 +118,9 @@ fun SpeakingScreen(
                                 correctAnswers = correctAnswers,
                                 totalQuestions = words.size
                             )
-                        )
+                        ) {
+                            popUpTo(Screen.Speaking.route) { inclusive = true }
+                        }
                     }
                 },
                 showConfirmationDialog = showConfirmationDialogState,
@@ -305,9 +307,9 @@ private fun SpeakButton(state: SpeechToTextState, onSpeakButtonClick: () -> Unit
             ) {
                 Text(
                     text =
-                    if (isSpeaking) "Stop Listening"
-                    else if (state.spokenText.isEmpty()) "Tap To Speak"
-                    else "Speak Again?",
+                        if (isSpeaking) "Stop Listening"
+                        else if (state.spokenText.isEmpty()) "Tap To Speak"
+                        else "Speak Again?",
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,

@@ -1,5 +1,8 @@
 package com.abdurraahm.spellcorrect.ui.screen.review
 
+import androidx.collection.mutableIntSetOf
+import androidx.compose.runtime.asIntState
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.abdurraahm.spellcorrect.data.local.model.Section
@@ -37,7 +40,28 @@ class ReviewViewModel @Inject constructor(
     val listOf10RandomWords
         get() = _listOf10RandomWords.asStateFlow()
 
+
+    private val _answered = mutableIntSetOf()
+
+    private val _currentIndex = mutableIntStateOf(0)
+    val currentIndex = _currentIndex.asIntState()
+
+    fun nextQuestion(){
+        _currentIndex.intValue++
+    }
+
+    private val _correctAnswers = mutableIntStateOf(0)
+    val correctAnswers = _correctAnswers.asIntState()
+    fun markQuestionAsCorrect(){
+        if(_answered.add(_currentIndex.intValue)){
+            _correctAnswers.intValue++
+        }
+    }
+
+
+
     fun get10WordsOnSection(section: Section) {
+        if (_listOf10RandomWords.value is UiState.Success) return
         viewModelScope.launch(Dispatchers.IO) {
             val list = mainRepository.reviewSpeak(section).first()
             _listOf10RandomWords.value = UiState.Success(list)

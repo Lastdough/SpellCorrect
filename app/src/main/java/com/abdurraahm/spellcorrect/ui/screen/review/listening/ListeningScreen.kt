@@ -22,9 +22,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,11 +60,11 @@ fun ListeningScreen(
     val context = LocalContext.current
     val listOfWords: UiState<List<WordEntry>> =
         reviewViewModel.listOf10RandomWords.collectAsState().value
-    var currentIndex by remember { mutableIntStateOf(0) }
     var showConfirmationDialogState by remember { mutableStateOf(false) }
-    var correctAnswers by remember { mutableIntStateOf(0) }
 
-    var userInput by remember { mutableStateOf("") }
+    val currentIndex by reviewViewModel.currentIndex
+    val correctAnswers by reviewViewModel.correctAnswers
+    var userInput by rememberSaveable { mutableStateOf("") }
 
     when (listOfWords) {
         UiState.Empty -> {}
@@ -82,7 +82,7 @@ fun ListeningScreen(
 
                     if (typedText == currentWord) {
                         // Words match, handle as correct
-                        correctAnswers++
+                        reviewViewModel.markQuestionAsCorrect()
                         userInput = ""
                         Toast.makeText(context, "Correct!", Toast.LENGTH_SHORT).show()
                     } else {
@@ -92,7 +92,7 @@ fun ListeningScreen(
                     }
 
                     if (currentIndex < words.size - 1) {
-                        currentIndex++
+                        reviewViewModel.nextQuestion()
                         Toast.makeText(context, "$currentIndex / ${words.size}", Toast.LENGTH_SHORT)
                             .show()
                     } else {
@@ -103,6 +103,9 @@ fun ListeningScreen(
                                 totalQuestions = words.size
                             )
                         )
+                        {
+                            popUpTo(Screen.Listening.route) { inclusive = true }
+                        }
                     }
                 },
                 showConfirmationDialog = showConfirmationDialogState,
@@ -172,7 +175,8 @@ private fun ListeningContent(
         )
     }
 
-    Scaffold(modifier = modifier,
+    Scaffold(
+        modifier = modifier,
         topBar = {
             ProgressTopBar(progress = progress) {
                 showConfirmationDialogState(true)

@@ -56,6 +56,7 @@ class FlashViewModel @Inject constructor(
 
     fun startExercise(section: Section) {
         _section.value = section
+        if (_shuffledWords.value is UiState.Success) return
         viewModelScope.launch(Dispatchers.IO) {
             mainRepository.exerciseStart(section = section).collect { list ->
                 _shuffledWords.value = UiState.Success(list)
