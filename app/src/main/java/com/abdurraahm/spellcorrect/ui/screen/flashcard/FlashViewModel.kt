@@ -75,25 +75,16 @@ class FlashViewModel @Inject constructor(
 
     fun nextLastIndexed(section: Section) {
         viewModelScope.launch(Dispatchers.IO) {
-            val listSize = mainRepository.getSectionListSize(section).first()
-            mainRepository.getLastIndexed(section).first().let { currentIndex ->
-                val nextIndex = (currentIndex + 1).coerceAtMost(listSize - 1) // Bound check
-                mainRepository.saveLastIndexed(index = nextIndex, section)
-                _lastIndex.intValue = nextIndex
-                if (nextIndex !in _seenWords) { // Check if the word is new
-                    _seenWords.add(nextIndex) // Mark the word as seen
-                }
-            }
+            val nextIndex = mainRepository.nextLastIndexed(section)
+            _lastIndex.intValue = nextIndex
+            _seenWords.add(nextIndex) // Mark the word as seen -> is a Set so if check is redundant
         }
     }
 
     fun previousLastIndexed(section: Section) {
         viewModelScope.launch(Dispatchers.IO) {
-            mainRepository.getLastIndexed(section).first().let { currentIndex ->
-                val prevIndex = (currentIndex - 1).coerceAtLeast(0) // Boundcheck
-                mainRepository.saveLastIndexed(index = prevIndex, section)
-                _lastIndex.intValue = prevIndex
-            }
+            val prevIndex = mainRepository.previousLastIndexed(section)
+            _lastIndex.intValue = prevIndex
         }
     }
 
@@ -104,9 +95,6 @@ class FlashViewModel @Inject constructor(
             val currentProgress = (shownWordSize / listSize)
             val currentShownWords = _seenWords.toSet()
             saveProgress(section.ordinal, currentProgress, currentShownWords)
-            mainRepository.getLastIndexed(section).collect { i ->
-                mainRepository.exerciseEnd(section, i)
-            }
         }
     }
 

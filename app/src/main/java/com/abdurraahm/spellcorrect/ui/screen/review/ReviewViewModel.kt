@@ -13,8 +13,13 @@ import com.abdurraahm.spellcorrect.ui.state.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -22,43 +27,37 @@ import javax.inject.Inject
 class ReviewViewModel @Inject constructor(
     private val mainRepository: MainRepository,
 ) : ViewModel() {
-    private val _listOfSection: MutableStateFlow<UiState<List<SectionData>>> =
-        MutableStateFlow(UiState.Loading)
-    val listOfSection
-        get() = _listOfSection.asStateFlow()
-
-    fun getListOfSection() {
-        viewModelScope.launch {
-            mainRepository.sectionInDB().collect { data ->
-                _listOfSection.value = UiState.Success(data)
-            }
-        }
-    }
+    val listOfSection: StateFlow<UiState<List<SectionData>>> =
+        mainRepository.sectionInDB()
+            .map { UiState.Success(it) }
+            .flowOn(Dispatchers.IO)
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = UiState.Loading
+            )
 
     private val _listOf10RandomWords: MutableStateFlow<UiState<List<WordEntry>>> =
         MutableStateFlow(UiState.Loading)
     val listOf10RandomWords
         get() = _listOf10RandomWords.asStateFlow()
 
-
     private val _answered = mutableIntSetOf()
 
     private val _currentIndex = mutableIntStateOf(0)
     val currentIndex = _currentIndex.asIntState()
 
-    fun nextQuestion(){
+    fun nextQuestion() {
         _currentIndex.intValue++
     }
 
     private val _correctAnswers = mutableIntStateOf(0)
     val correctAnswers = _correctAnswers.asIntState()
-    fun markQuestionAsCorrect(){
-        if(_answered.add(_currentIndex.intValue)){
+    fun markQuestionAsCorrect() {
+        if (_answered.add(_currentIndex.intValue)) {
             _correctAnswers.intValue++
         }
     }
-
-
 
     fun get10WordsOnSection(section: Section) {
         if (_listOf10RandomWords.value is UiState.Success) return

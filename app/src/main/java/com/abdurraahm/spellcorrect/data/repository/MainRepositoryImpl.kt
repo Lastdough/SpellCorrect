@@ -18,6 +18,7 @@ import com.abdurraahm.spellcorrect.data.service.SpeechToTextManager
 import com.abdurraahm.spellcorrect.data.service.TextToSpeechService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +32,7 @@ import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
 
 @Singleton
 class MainRepositoryImpl @Inject constructor(
@@ -95,6 +97,7 @@ class MainRepositoryImpl @Inject constructor(
             val wordOfTheDayIndex = wordList.indices.random(randomSeeded)
             val wordOfTheDay = wordList[wordOfTheDayIndex]
             emit(wordOfTheDay)
+            delay(60_000.milliseconds)
         }
     }.flowOn(Dispatchers.IO)
 
@@ -125,28 +128,17 @@ class MainRepositoryImpl @Inject constructor(
         emit(shuffledList)
     }
 
+    override suspend fun nextLastIndexed(section: Section): Int {
+        val listSize = getSectionListSize(section).first()
+        return progressDataStore.nextIndexed(listSize, section)
+    }
+
+    override suspend fun previousLastIndexed(section: Section): Int =
+        progressDataStore.previousIndexed(section)
+
+
     override fun getLastIndexed(section: Section): Flow<Int> =
         progressDataStore.getLastIndexed(section = section)
-
-    override suspend fun saveLastIndexed(index: Int, section: Section) =
-        progressDataStore.saveLastIndexed(index, section)
-
-
-    override suspend fun nextLastIndexed(section: Section) {
-        progressDataStore.getLastIndexed(section).collect { i ->
-            progressDataStore.saveLastIndexed(index = i + 1, section = section)
-        }
-    }
-
-    override suspend fun previousLastIndexed(section: Section) {
-        progressDataStore.getLastIndexed(section).collect { i ->
-            progressDataStore.saveLastIndexed(index = i - 1, section = section)
-        }
-    }
-
-    override suspend fun exerciseEnd(section: Section, currentIndex: Int) =
-        progressDataStore.saveLastIndexed(index = currentIndex, section = section)
-
 
     override fun reviewSpeak(section: Section): Flow<List<WordEntry>> = flow {
 //        val seed = progressDataStore.getLastSeed(section).first()

@@ -31,11 +31,9 @@ interface MainRepository {
     fun getSectionListSize(section: Section): Flow<Int>
     fun exerciseStart(section: Section): Flow<List<WordEntry>>
     fun exerciseResume(section: Section): Flow<List<WordEntry>>
-    suspend fun exerciseEnd(section: Section, currentIndex: Int)
-    suspend fun nextLastIndexed(section: Section)
-    suspend fun previousLastIndexed(section: Section)
+    suspend fun nextLastIndexed(section: Section): Int
+    suspend fun previousLastIndexed(section: Section): Int
     fun getLastIndexed(section: Section): Flow<Int>
-    suspend fun saveLastIndexed(index: Int, section: Section)
     fun reviewSpeak(section: Section): Flow<List<WordEntry>>
     fun reviewListen(section: Section): Flow<List<WordEntry>>
 

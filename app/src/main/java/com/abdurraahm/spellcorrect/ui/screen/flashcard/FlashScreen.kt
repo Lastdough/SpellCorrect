@@ -43,6 +43,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.abdurraahm.spellcorrect.data.local.model.Mode
 import com.abdurraahm.spellcorrect.data.local.model.Section
@@ -97,7 +98,7 @@ fun FlashScreen(
                 navController = navController,
                 shownWordSize = shownWordSize,
                 configuration = configuration,
-                wordOfTheDayState = flashViewModel.wordOfTheDay.collectAsState().value,
+                wordOfTheDayState = flashViewModel.wordOfTheDay.collectAsStateWithLifecycle().value,
                 onSpeakWord = flashViewModel::speak
             )
         }

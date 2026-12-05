@@ -43,14 +43,34 @@ class ProgressDataStore @Inject constructor(
             }
     }
 
-    private fun progressKeyForSection(section: Section): Preferences.Key<String> {
-        return stringPreferencesKey("${section.name}_progress")
+    private fun progressKeyForSection(section: Section): Preferences.Key<Int> {
+        return intPreferencesKey("${section.name}_progress_int")
     }
 
     suspend fun saveLastIndexed(index: Int, section: Section) {
         context.dataStore.edit { preferences ->
-            preferences[progressKeyForSection(section)] = index.toString()
+            preferences[progressKeyForSection(section)] = index
         }
+    }
+
+    suspend fun nextIndexed(listSize: Int, section: Section): Int {
+        val key = progressKeyForSection(section)
+        val nextIndexPreferences = context.dataStore.edit { preferences ->
+            val currentIndex = preferences[key] ?: 0
+            preferences[key] = (currentIndex + 1).coerceAtMost(listSize - 1)
+        }
+        val nextIndex = nextIndexPreferences[key] ?: 0
+        return nextIndex
+    }
+
+    suspend fun previousIndexed(section: Section): Int {
+        val key = progressKeyForSection(section)
+        val prevIndexPreferences = context.dataStore.edit { preferences ->
+            val currentIndex = preferences[key] ?: 0
+            preferences[key] = (currentIndex - 1).coerceAtLeast(0) // Boundcheck
+        }
+        val prevIndex = prevIndexPreferences[key] ?: 0
+        return prevIndex
     }
 
     fun getLastIndexed(section: Section): Flow<Int> {
@@ -60,7 +80,7 @@ class ProgressDataStore @Inject constructor(
                 emit(emptyPreferences())
             }
             .map { preferences ->
-                preferences[progressKeyForSection(section)]?.toInt() ?: 0
+                preferences[progressKeyForSection(section)] ?: 0
             }
     }
 
@@ -86,7 +106,8 @@ class ProgressDataStore @Inject constructor(
                 if (serializedSet.isEmpty()) {
                     emptySet()
                 } else {
-                    serializedSet.split(",").map { it.toInt() }.toSet() // Deserialize the string to a set
+                    serializedSet.split(",").map { it.toInt() }
+                        .toSet() // Deserialize the string to a set
                 }
             }
     }

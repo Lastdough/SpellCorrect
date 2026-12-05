@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.abdurraahm.spellcorrect.data.local.model.BottomSheetButtonData
@@ -29,9 +30,9 @@ import com.abdurraahm.spellcorrect.data.local.model.Section
 import com.abdurraahm.spellcorrect.data.local.model.SectionData
 import com.abdurraahm.spellcorrect.data.local.model.WordEntry
 import com.abdurraahm.spellcorrect.data.preview.PreviewDataSource
-import com.abdurraahm.spellcorrect.ui.navigation.DefaultBottomSheet
 import com.abdurraahm.spellcorrect.ui.component.SectionCard
 import com.abdurraahm.spellcorrect.ui.navigation.DefaultBottomBar
+import com.abdurraahm.spellcorrect.ui.navigation.DefaultBottomSheet
 import com.abdurraahm.spellcorrect.ui.navigation.DefaultTopBar
 import com.abdurraahm.spellcorrect.ui.navigation.Screen
 import com.abdurraahm.spellcorrect.ui.screen.home.component.TopContent
@@ -46,8 +47,8 @@ fun HomeScreen(
     navController: NavHostController,
     homeViewModel: HomeViewModel = hiltViewModel()
 ) {
-    val listOfSectionState by homeViewModel.listOfSection.collectAsState()
-    when (val wordOfTheDayState = homeViewModel.wordOfTheDay.collectAsState().value) {
+    val listOfSectionState by homeViewModel.listOfSection.collectAsStateWithLifecycle()
+    when (val wordOfTheDayState = homeViewModel.wordOfTheDay.collectAsStateWithLifecycle().value) {
         UiState.Loading -> CircularLoading()
         is UiState.Error -> {}
         is UiState.Success -> {
@@ -182,6 +183,7 @@ private fun HomeContent(
         UiState.Loading -> {
             CircularLoading()
         }
+
         UiState.Empty -> TODO()
     }
 }

@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.abdurraahm.spellcorrect.data.local.model.BottomSheetButtonData
@@ -51,14 +52,10 @@ fun ReviewScreen(
     navController: NavHostController,
     reviewViewModel: ReviewViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(Unit) {
-        reviewViewModel.getListOfSection()
-    }
-
     var showReviewBottomSheet by remember { mutableStateOf(false) }
     var isStarted by remember { mutableStateOf(false) }
     var sectionId by remember { mutableIntStateOf(0) }
-    when (val listOfSection = reviewViewModel.listOfSection.collectAsState().value) {
+    when (val listOfSection = reviewViewModel.listOfSection.collectAsStateWithLifecycle().value) {
         is UiState.Error -> {}
         UiState.Loading -> CircularLoading()
         is UiState.Success -> {
